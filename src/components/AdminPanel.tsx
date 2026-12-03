@@ -211,28 +211,123 @@ const AdminPanel: React.FC = () => {
         </div>
       </div>
 
-      {/* График (имитация) */}
+      {/* График приёмов за неделю */}
       <div className="bg-white rounded-2xl shadow-md border p-6">
-        <h3 className="text-lg font-bold text-gray-800 mb-4">📈 Приёмы за неделю</h3>
-        <div className="flex items-end justify-between gap-2 h-40">
-          {[
-            { day: 'Пн', value: 45 },
-            { day: 'Вт', value: 62 },
-            { day: 'Ср', value: 38 },
-            { day: 'Чт', value: 71 },
-            { day: 'Пт', value: 57 },
-            { day: 'Сб', value: 89 },
-            { day: 'Вс', value: 57 },
-          ].map((item) => (
-            <div key={item.day} className="flex-1 flex flex-col items-center gap-1">
-              <span className="text-xs text-gray-500">{item.value}</span>
-              <div
-                className="w-full bg-gradient-to-t from-green-500 to-green-300 rounded-t-lg transition-all duration-500"
-                style={{ height: `${(item.value / 100) * 100}%` }}
-              ></div>
-              <span className="text-xs text-gray-600 font-medium">{item.day}</span>
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-lg font-bold text-gray-800">📈 Приёмы за неделю</h3>
+          <div className="flex items-center gap-4 text-xs">
+            <div className="flex items-center gap-1.5">
+              <div className="w-3 h-3 bg-gradient-to-t from-green-500 to-green-300 rounded"></div>
+              <span className="text-gray-600">Количество приёмов</span>
             </div>
-          ))}
+            <div className="flex items-center gap-1.5">
+              <div className="w-3 h-0.5 bg-orange-500"></div>
+              <span className="text-gray-600">Среднее значение</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="relative">
+          {/* Y-axis labels и grid lines */}
+          <div className="absolute left-0 top-0 bottom-8 w-12 flex flex-col justify-between text-xs text-gray-400">
+            <span>100</span>
+            <span>75</span>
+            <span>50</span>
+            <span>25</span>
+            <span>0</span>
+          </div>
+
+          {/* Chart area */}
+          <div className="ml-12 relative">
+            {/* Grid lines */}
+            <div className="absolute inset-0 bottom-8 flex flex-col justify-between pointer-events-none">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div key={i} className="border-t border-gray-100 w-full"></div>
+              ))}
+            </div>
+
+            {/* Bars */}
+            <div className="flex items-end justify-between gap-3 h-64 relative z-10">
+              {[
+                { day: 'Пн', value: 45, date: '15 янв' },
+                { day: 'Вт', value: 62, date: '16 янв' },
+                { day: 'Ср', value: 38, date: '17 янв' },
+                { day: 'Чт', value: 71, date: '18 янв' },
+                { day: 'Пт', value: 57, date: '19 янв' },
+                { day: 'Сб', value: 89, date: '20 янв' },
+                { day: 'Вс', value: 57, date: '21 янв' },
+              ].map((item, idx) => {
+                const maxValue = 100;
+                const heightPercent = (item.value / maxValue) * 100;
+                const isMax = item.value === Math.max(...[45, 62, 38, 71, 57, 89, 57]);
+                
+                return (
+                  <div key={idx} className="flex-1 flex flex-col items-center gap-2 group">
+                    {/* Value label */}
+                    <div className="text-sm font-bold text-gray-700 group-hover:text-green-600 transition-colors">
+                      {item.value}
+                    </div>
+                    
+                    {/* Bar */}
+                    <div
+                      className={`w-full rounded-t-lg transition-all duration-500 hover:scale-105 cursor-pointer relative ${
+                        isMax
+                          ? 'bg-gradient-to-t from-green-600 via-green-500 to-yellow-400'
+                          : 'bg-gradient-to-t from-green-500 to-green-300'
+                      }`}
+                      style={{ height: `${heightPercent}%` }}
+                    >
+                      {/* Tooltip on hover */}
+                      <div className="absolute -top-16 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs rounded-lg px-3 py-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg z-20">
+                        <div className="font-semibold">{item.day}, {item.date}</div>
+                        <div>{item.value} приёмов</div>
+                        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 rotate-45 w-2 h-2 bg-gray-900"></div>
+                      </div>
+                      
+                      {/* Star for max value */}
+                      {isMax && (
+                        <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-yellow-500 text-lg">
+                          ⭐
+                        </div>
+                      )}
+                    </div>
+                    
+                    {/* Day label */}
+                    <div className="text-center">
+                      <div className="text-sm font-semibold text-gray-700">{item.day}</div>
+                      <div className="text-xs text-gray-400">{item.date}</div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Average line */}
+            <div
+              className="absolute left-0 right-0 border-t-2 border-dashed border-orange-500 z-20"
+              style={{ bottom: `calc(${(59.9 / 100) * 100}% + 2rem)` }}
+            >
+              <div className="absolute -top-5 right-0 bg-orange-500 text-white text-xs px-2 py-0.5 rounded">
+                среднее: 59.9
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Summary stats */}
+        <div className="grid grid-cols-3 gap-4 mt-6 pt-6 border-t">
+          <div className="text-center">
+            <div className="text-2xl font-bold text-green-600">419</div>
+            <div className="text-xs text-gray-500">Всего за неделю</div>
+          </div>
+          <div className="text-center">
+            <div className="text-2xl font-bold text-blue-600">59.9</div>
+            <div className="text-xs text-gray-500">Среднее в день</div>
+          </div>
+          <div className="text-center">
+            <div className="text-2xl font-bold text-yellow-600">89</div>
+            <div className="text-xs text-gray-500">Максимум (Сб)</div>
+          </div>
         </div>
       </div>
 
