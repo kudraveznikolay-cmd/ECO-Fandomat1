@@ -20,9 +20,8 @@ class MachineStatus(str, enum.Enum):
 
 
 class MaterialType(str, enum.Enum):
-    """Тип материала упаковки"""
+    """Тип материала упаковки (фандомат принимает только картон)"""
     CARDBOARD = "cardboard"    # Картонный лоток
-    PLASTIC = "plastic"        # Пластиковый лоток
 
 
 class TransactionStatus(str, enum.Enum):
@@ -143,7 +142,7 @@ const Database: React.FC = () => {
               <div>🔑 id: Integer (PK)</div>
               <div>📊 barcode: String(50) UNIQUE</div>
               <div>🏷️ brand: String(100)</div>
-              <div>🧱 material_type: Enum(cardboard/plastic)</div>
+              <div>🧱 material_type: Enum(cardboard)</div>
               <div>⚖️ expected_weight_g: Float</div>
             </div>
           </div>
