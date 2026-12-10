@@ -212,24 +212,29 @@ const AdminPanel: React.FC = () => {
       </div>
 
       {/* График приёмов за неделю */}
-      <div className="bg-white rounded-2xl shadow-md border p-6">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-bold text-gray-800">📈 Приёмы за неделю</h3>
-          <div className="flex items-center gap-4 text-xs">
-            <div className="flex items-center gap-1.5">
-              <div className="w-3 h-3 bg-gradient-to-t from-green-500 to-green-300 rounded"></div>
-              <span className="text-gray-600">Количество приёмов</span>
+      <div className="bg-gradient-to-br from-white to-green-50 rounded-2xl shadow-lg border-2 border-green-100 p-8">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h3 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
+              📈 Приёмы за неделю
+            </h3>
+            <p className="text-sm text-gray-500 mt-1">15 - 21 января 2024</p>
+          </div>
+          <div className="flex items-center gap-6 text-sm">
+            <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-lg shadow-sm">
+              <div className="w-4 h-4 bg-gradient-to-t from-green-500 to-green-300 rounded"></div>
+              <span className="text-gray-700 font-medium">Приёмы</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <div className="w-3 h-0.5 bg-orange-500"></div>
-              <span className="text-gray-600">Среднее значение</span>
+            <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-lg shadow-sm">
+              <div className="w-4 h-0.5 bg-orange-500"></div>
+              <span className="text-gray-700 font-medium">Среднее</span>
             </div>
           </div>
         </div>
 
         <div className="relative">
-          {/* Y-axis labels и grid lines */}
-          <div className="absolute left-0 top-0 bottom-8 w-12 flex flex-col justify-between text-xs text-gray-400">
+          {/* Y-axis labels */}
+          <div className="absolute left-0 top-0 bottom-12 w-14 flex flex-col justify-between text-sm text-gray-500 font-medium">
             <span>100</span>
             <span>75</span>
             <span>50</span>
@@ -238,64 +243,72 @@ const AdminPanel: React.FC = () => {
           </div>
 
           {/* Chart area */}
-          <div className="ml-12 relative">
+          <div className="ml-16 relative">
             {/* Grid lines */}
-            <div className="absolute inset-0 bottom-8 flex flex-col justify-between pointer-events-none">
+            <div className="absolute inset-0 bottom-12 flex flex-col justify-between pointer-events-none">
               {[0, 1, 2, 3, 4].map((i) => (
-                <div key={i} className="border-t border-gray-100 w-full"></div>
+                <div key={i} className="border-t border-gray-200 w-full"></div>
               ))}
             </div>
 
             {/* Bars */}
-            <div className="flex items-end justify-between gap-3 h-64 relative z-10">
+            <div className="flex items-end justify-between gap-4 h-80 relative z-10">
               {[
-                { day: 'Пн', value: 45, date: '15 янв' },
-                { day: 'Вт', value: 62, date: '16 янв' },
-                { day: 'Ср', value: 38, date: '17 янв' },
-                { day: 'Чт', value: 71, date: '18 янв' },
-                { day: 'Пт', value: 57, date: '19 янв' },
-                { day: 'Сб', value: 89, date: '20 янв' },
-                { day: 'Вс', value: 57, date: '21 янв' },
+                { day: 'Пн', value: 45, date: '15 янв', icon: '📅' },
+                { day: 'Вт', value: 62, date: '16 янв', icon: '📅' },
+                { day: 'Ср', value: 38, date: '17 янв', icon: '📅' },
+                { day: 'Чт', value: 71, date: '18 янв', icon: '📅' },
+                { day: 'Пт', value: 57, date: '19 янв', icon: '📅' },
+                { day: 'Сб', value: 89, date: '20 янв', icon: '🌟' },
+                { day: 'Вс', value: 57, date: '21 янв', icon: '📅' },
               ].map((item, idx) => {
                 const maxValue = 100;
                 const heightPercent = (item.value / maxValue) * 100;
-                const isMax = item.value === Math.max(...[45, 62, 38, 71, 57, 89, 57]);
+                const isMax = item.value === 89;
                 
                 return (
-                  <div key={idx} className="flex-1 flex flex-col items-center gap-2 group">
+                  <div key={idx} className="flex-1 flex flex-col items-center gap-3 group">
                     {/* Value label */}
-                    <div className="text-sm font-bold text-gray-700 group-hover:text-green-600 transition-colors">
+                    <div className={`text-lg font-bold transition-all duration-300 ${
+                      isMax ? 'text-yellow-600 scale-110' : 'text-gray-700 group-hover:text-green-600'
+                    }`}>
                       {item.value}
                     </div>
                     
-                    {/* Bar */}
+                    {/* Bar with shadow and gradient */}
                     <div
-                      className={`w-full rounded-t-lg transition-all duration-500 hover:scale-105 cursor-pointer relative ${
+                      className={`w-full rounded-t-xl transition-all duration-500 hover:scale-110 cursor-pointer relative shadow-lg ${
                         isMax
-                          ? 'bg-gradient-to-t from-green-600 via-green-500 to-yellow-400'
-                          : 'bg-gradient-to-t from-green-500 to-green-300'
+                          ? 'bg-gradient-to-t from-yellow-500 via-green-500 to-green-300 ring-4 ring-yellow-300'
+                          : 'bg-gradient-to-t from-green-600 via-green-500 to-green-300 hover:shadow-xl'
                       }`}
                       style={{ height: `${heightPercent}%` }}
                     >
+                      {/* Shine effect */}
+                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent rounded-t-xl"></div>
+                      
                       {/* Tooltip on hover */}
-                      <div className="absolute -top-16 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs rounded-lg px-3 py-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg z-20">
-                        <div className="font-semibold">{item.day}, {item.date}</div>
-                        <div>{item.value} приёмов</div>
-                        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 rotate-45 w-2 h-2 bg-gray-900"></div>
+                      <div className="absolute -top-20 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-sm rounded-xl px-4 py-3 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-2xl z-20">
+                        <div className="font-bold text-base">{item.icon} {item.day}, {item.date}</div>
+                        <div className="text-green-400 font-semibold mt-1">{item.value} приёмов</div>
+                        {isMax && <div className="text-yellow-400 text-xs mt-1">⭐ Лучший день!</div>}
+                        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 rotate-45 w-3 h-3 bg-gray-900"></div>
                       </div>
                       
-                      {/* Star for max value */}
+                      {/* Star badge for max value */}
                       {isMax && (
-                        <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-yellow-500 text-lg">
-                          ⭐
+                        <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-yellow-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg animate-bounce">
+                          МАКС
                         </div>
                       )}
                     </div>
                     
                     {/* Day label */}
-                    <div className="text-center">
-                      <div className="text-sm font-semibold text-gray-700">{item.day}</div>
-                      <div className="text-xs text-gray-400">{item.date}</div>
+                    <div className="text-center mt-2">
+                      <div className={`text-base font-bold ${isMax ? 'text-yellow-600' : 'text-gray-800'}`}>
+                        {item.day}
+                      </div>
+                      <div className="text-xs text-gray-500">{item.date}</div>
                     </div>
                   </div>
                 );
@@ -304,29 +317,49 @@ const AdminPanel: React.FC = () => {
 
             {/* Average line */}
             <div
-              className="absolute left-0 right-0 border-t-2 border-dashed border-orange-500 z-20"
-              style={{ bottom: `calc(${(59.9 / 100) * 100}% + 2rem)` }}
+              className="absolute left-0 right-0 border-t-3 border-dashed border-orange-500 z-20"
+              style={{ bottom: `calc(${(59.9 / 100) * 100}% + 3rem)` }}
             >
-              <div className="absolute -top-5 right-0 bg-orange-500 text-white text-xs px-2 py-0.5 rounded">
-                среднее: 59.9
+              <div className="absolute -top-6 right-0 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-sm font-bold px-3 py-1 rounded-lg shadow-lg">
+                Ø 59.9
               </div>
             </div>
           </div>
         </div>
 
         {/* Summary stats */}
-        <div className="grid grid-cols-3 gap-4 mt-6 pt-6 border-t">
-          <div className="text-center">
-            <div className="text-2xl font-bold text-green-600">419</div>
-            <div className="text-xs text-gray-500">Всего за неделю</div>
+        <div className="grid grid-cols-4 gap-4 mt-8 pt-8 border-t-2 border-green-100">
+          <div className="bg-white rounded-xl p-4 shadow-md hover:shadow-lg transition-shadow">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-2xl">📊</span>
+              <span className="text-xs text-gray-500 font-medium">Всего</span>
+            </div>
+            <div className="text-3xl font-bold text-green-600">419</div>
+            <div className="text-xs text-gray-500 mt-1">приёмов</div>
           </div>
-          <div className="text-center">
-            <div className="text-2xl font-bold text-blue-600">59.9</div>
-            <div className="text-xs text-gray-500">Среднее в день</div>
+          <div className="bg-white rounded-xl p-4 shadow-md hover:shadow-lg transition-shadow">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-2xl">📈</span>
+              <span className="text-xs text-gray-500 font-medium">Среднее</span>
+            </div>
+            <div className="text-3xl font-bold text-blue-600">59.9</div>
+            <div className="text-xs text-gray-500 mt-1">в день</div>
           </div>
-          <div className="text-center">
-            <div className="text-2xl font-bold text-yellow-600">89</div>
-            <div className="text-xs text-gray-500">Максимум (Сб)</div>
+          <div className="bg-white rounded-xl p-4 shadow-md hover:shadow-lg transition-shadow">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-2xl">⭐</span>
+              <span className="text-xs text-gray-500 font-medium">Максимум</span>
+            </div>
+            <div className="text-3xl font-bold text-yellow-600">89</div>
+            <div className="text-xs text-gray-500 mt-1">Сб, 20 янв</div>
+          </div>
+          <div className="bg-white rounded-xl p-4 shadow-md hover:shadow-lg transition-shadow">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-2xl">📉</span>
+              <span className="text-xs text-gray-500 font-medium">Минимум</span>
+            </div>
+            <div className="text-3xl font-bold text-red-600">38</div>
+            <div className="text-xs text-gray-500 mt-1">Ср, 17 янв</div>
           </div>
         </div>
       </div>
