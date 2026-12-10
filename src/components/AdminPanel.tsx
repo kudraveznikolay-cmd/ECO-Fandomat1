@@ -8,6 +8,375 @@ interface MachineData {
   transactionsToday: number;
 }
 
+// === Компонент: Кольцевая диаграмма + линейный тренд ===
+const WeeklyChart: React.FC = () => {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
+  const weekData = [
+    { day: 'Пн', value: 45, date: '15 янв', color: '#10b981' },
+    { day: 'Вт', value: 62, date: '16 янв', color: '#3b82f6' },
+    { day: 'Ср', value: 38, date: '17 янв', color: '#f59e0b' },
+    { day: 'Чт', value: 71, date: '18 янв', color: '#8b5cf6' },
+    { day: 'Пт', value: 57, date: '19 янв', color: '#ec4899' },
+    { day: 'Сб', value: 89, date: '20 янв', color: '#ef4444' },
+    { day: 'Вс', value: 57, date: '21 янв', color: '#06b6d4' },
+  ];
+
+  const total = weekData.reduce((sum, d) => sum + d.value, 0);
+  const max = Math.max(...weekData.map(d => d.value));
+  const min = Math.min(...weekData.map(d => d.value));
+  const avg = total / weekData.length;
+
+  // Расчёт секторов для кольцевой диаграммы
+  const cx = 150;
+  const cy = 150;
+  const outerRadius = 130;
+  const innerRadius = 80;
+
+  const getArcPath = (startAngle: number, endAngle: number, outer: number, inner: number) => {
+    const startOuter = polarToCartesian(cx, cy, outer, endAngle);
+    const endOuter = polarToCartesian(cx, cy, outer, startAngle);
+    const startInner = polarToCartesian(cx, cy, inner, endAngle);
+    const endInner = polarToCartesian(cx, cy, inner, startAngle);
+    const largeArcFlag = endAngle - startAngle <= 180 ? '0' : '1';
+    return [
+      'M', startOuter.x, startOuter.y,
+      'A', outer, outer, 0, largeArcFlag, 0, endOuter.x, endOuter.y,
+      'L', endInner.x, endInner.y,
+      'A', inner, inner, 0, largeArcFlag, 1, startInner.x, startInner.y,
+      'Z'
+    ].join(' ');
+  };
+
+  const polarToCartesian = (cx: number, cy: number, r: number, angleInDegrees: number) => {
+    const angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
+    return {
+      x: cx + r * Math.cos(angleInRadians),
+      y: cy + r * Math.sin(angleInRadians)
+    };
+  };
+
+  // Построение секторов
+  let currentAngle = 0;
+  const arcs = weekData.map((item, idx) => {
+    const angle = (item.value / total) * 360;
+    const startAngle = currentAngle;
+    const endAngle = currentAngle + angle;
+    currentAngle = endAngle;
+
+    const midAngle = (startAngle + endAngle) / 2;
+    const labelPos = polarToCartesian(cx, cy, (outerRadius + innerRadius) / 2, midAngle);
+
+    return {
+      ...item,
+      path: getArcPath(startAngle, endAngle, outerRadius, innerRadius),
+      percentage: ((item.value / total) * 100).toFixed(1),
+      labelX: labelPos.x,
+      labelY: labelPos.y,
+      idx
+    };
+  });
+
+  // Линейный график тренда
+  const lineChartWidth = 600;
+  const lineChartHeight = 120;
+  const linePadding = 40;
+  const lineMaxValue = max + 10;
+
+  const linePoints = weekData.map((item, idx) => {
+    const x = linePadding + (idx * (lineChartWidth - 2 * linePadding)) / (weekData.length - 1);
+    const y = lineChartHeight - linePadding - ((item.value / lineMaxValue) * (lineChartHeight - 2 * linePadding));
+    return { x, y, ...item };
+  });
+
+  const linePath = linePoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+  const areaPath = `${linePath} L ${linePoints[linePoints.length - 1].x} ${lineChartHeight - linePadding} L ${linePoints[0].x} ${lineChartHeight - linePadding} Z`;
+
+  return (
+    <div className="bg-gradient-to-br from-white via-green-50/30 to-blue-50/30 rounded-2xl shadow-lg border-2 border-green-100 p-8">
+      {/* Заголовок */}
+      <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
+        <div>
+          <h3 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
+            📊 Приёмы за неделю
+          </h3>
+          <p className="text-sm text-gray-500 mt-1">15 — 21 января 2024 • Распределение по дням</p>
+        </div>
+        <div className="flex items-center gap-2 bg-green-100 px-4 py-2 rounded-full">
+          <span className="text-green-700 font-bold text-lg">{total}</span>
+          <span className="text-green-600 text-sm">приёмов всего</span>
+        </div>
+      </div>
+
+      {/* Основная область: диаграмма + легенда */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Кольцевая диаграмма */}
+        <div className="flex justify-center items-center">
+          <div className="relative">
+            <svg width="300" height="300" viewBox="0 0 300 300" className="drop-shadow-lg">
+              {/* Фоновый круг */}
+              <circle cx={cx} cy={cy} r={outerRadius} fill="#f3f4f6" />
+              
+              {/* Секторы */}
+              {arcs.map((arc) => (
+                <g key={arc.idx}>
+                  <path
+                    d={arc.path}
+                    fill={arc.color}
+                    opacity={hoveredIndex === null || hoveredIndex === arc.idx ? 1 : 0.4}
+                    stroke="white"
+                    strokeWidth="2"
+                    className="cursor-pointer transition-all duration-300"
+                    style={{
+                      transform: hoveredIndex === arc.idx ? `scale(1.05)` : 'scale(1)',
+                      transformOrigin: `${cx}px ${cy}px`
+                    }}
+                    onMouseEnter={() => setHoveredIndex(arc.idx)}
+                    onMouseLeave={() => setHoveredIndex(null)}
+                  />
+                  {/* Процент внутри сектора (если достаточно большой) */}
+                  {parseFloat(arc.percentage) > 8 && (
+                    <text
+                      x={arc.labelX}
+                      y={arc.labelY}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      className="text-xs font-bold pointer-events-none"
+                      fill="white"
+                    >
+                      {arc.percentage}%
+                    </text>
+                  )}
+                </g>
+              ))}
+
+              {/* Центральный круг */}
+              <circle cx={cx} cy={cy} r={innerRadius} fill="white" />
+              
+              {/* Центральная статистика */}
+              {hoveredIndex !== null ? (
+                <>
+                  <text x={cx} y={cy - 15} textAnchor="middle" className="text-3xl font-bold" fill={arcs[hoveredIndex].color}>
+                    {arcs[hoveredIndex].value}
+                  </text>
+                  <text x={cx} y={cy + 5} textAnchor="middle" className="text-sm" fill="#6b7280">
+                    {arcs[hoveredIndex].day}, {arcs[hoveredIndex].date}
+                  </text>
+                  <text x={cx} y={cy + 25} textAnchor="middle" className="text-xs" fill="#9ca3af">
+                    {arcs[hoveredIndex].percentage}% от недели
+                  </text>
+                </>
+              ) : (
+                <>
+                  <text x={cx} y={cy - 10} textAnchor="middle" className="text-4xl font-bold" fill="#059669">
+                    {total}
+                  </text>
+                  <text x={cx} y={cy + 15} textAnchor="middle" className="text-sm" fill="#6b7280">
+                    приёмов
+                  </text>
+                  <text x={cx} y={cy + 35} textAnchor="middle" className="text-xs" fill="#9ca3af">
+                    за неделю
+                  </text>
+                </>
+              )}
+            </svg>
+          </div>
+        </div>
+
+        {/* Легенда + детализация */}
+        <div className="space-y-3">
+          <h4 className="font-bold text-gray-700 mb-3 flex items-center gap-2">
+            <span className="text-lg">📋</span> Детализация по дням
+          </h4>
+          {arcs.map((arc) => {
+            const isMax = arc.value === max;
+            const isMin = arc.value === min;
+            return (
+              <div
+                key={arc.idx}
+                className={`flex items-center gap-3 p-3 rounded-xl transition-all duration-200 cursor-pointer ${
+                  hoveredIndex === arc.idx
+                    ? 'bg-white shadow-md scale-[1.02]'
+                    : 'bg-white/60 hover:bg-white hover:shadow-sm'
+                }`}
+                onMouseEnter={() => setHoveredIndex(arc.idx)}
+                onMouseLeave={() => setHoveredIndex(null)}
+              >
+                <div
+                  className="w-4 h-4 rounded-full flex-shrink-0 shadow-sm"
+                  style={{ backgroundColor: arc.color }}
+                ></div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-gray-800">{arc.day}</span>
+                    <span className="text-xs text-gray-400">{arc.date}</span>
+                    {isMax && <span className="text-xs bg-red-100 text-red-700 px-1.5 py-0.5 rounded">⭐ Макс</span>}
+                    {isMin && <span className="text-xs bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded">📉 Мин</span>}
+                  </div>
+                  {/* Мини-барчарт */}
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <div className="flex-1 bg-gray-100 rounded-full h-2 overflow-hidden">
+                      <div
+                        className="h-full rounded-full transition-all duration-500"
+                        style={{
+                          width: `${(arc.value / max) * 100}%`,
+                          backgroundColor: arc.color
+                        }}
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+                <div className="text-right flex-shrink-0">
+                  <div className="text-lg font-bold" style={{ color: arc.color }}>{arc.value}</div>
+                  <div className="text-xs text-gray-500">{arc.percentage}%</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Линейный график тренда */}
+      <div className="mt-8 pt-8 border-t-2 border-green-100">
+        <div className="flex items-center justify-between mb-4">
+          <h4 className="font-bold text-gray-700 flex items-center gap-2">
+            <span className="text-lg">📈</span> Динамика приёмов
+          </h4>
+          <div className="flex items-center gap-4 text-xs">
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-0.5 bg-gradient-to-r from-green-500 to-blue-500"></div>
+              <span className="text-gray-600">Тренд</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-0.5 border-t-2 border-dashed border-orange-500"></div>
+              <span className="text-gray-600">Среднее ({avg.toFixed(1)})</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="relative">
+          <svg width="100%" viewBox={`0 0 ${lineChartWidth} ${lineChartHeight}`} className="overflow-visible">
+            {/* Горизонтальные линии сетки */}
+            {[0, 1, 2, 3].map((i) => {
+              const y = linePadding + (i * (lineChartHeight - 2 * linePadding)) / 3;
+              const value = Math.round(lineMaxValue - (i * lineMaxValue) / 3);
+              return (
+                <g key={i}>
+                  <line
+                    x1={linePadding}
+                    y1={y}
+                    x2={lineChartWidth - linePadding}
+                    y2={y}
+                    stroke="#e5e7eb"
+                    strokeWidth="1"
+                  />
+                  <text x={linePadding - 8} y={y + 4} textAnchor="end" className="text-xs" fill="#9ca3af">
+                    {value}
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* Линия среднего */}
+            <line
+              x1={linePadding}
+              y1={lineChartHeight - linePadding - ((avg / lineMaxValue) * (lineChartHeight - 2 * linePadding))}
+              x2={lineChartWidth - linePadding}
+              y2={lineChartHeight - linePadding - ((avg / lineMaxValue) * (lineChartHeight - 2 * linePadding))}
+              stroke="#f97316"
+              strokeWidth="2"
+              strokeDasharray="6 4"
+              opacity="0.7"
+            />
+
+            {/* Область под линией */}
+            <path d={areaPath} fill="url(#areaGradient)" opacity="0.3" />
+
+            {/* Градиент для области */}
+            <defs>
+              <linearGradient id="areaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#10b981" stopOpacity="0.6" />
+                <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#10b981" />
+                <stop offset="100%" stopColor="#3b82f6" />
+              </linearGradient>
+            </defs>
+
+            {/* Основная линия */}
+            <path
+              d={linePath}
+              fill="none"
+              stroke="url(#lineGradient)"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+
+            {/* Точки и подписи */}
+            {linePoints.map((point, i) => (
+              <g key={i}>
+                <circle
+                  cx={point.x}
+                  cy={point.y}
+                  r="6"
+                  fill="white"
+                  stroke={point.color}
+                  strokeWidth="3"
+                  className="transition-all duration-200"
+                />
+                <text
+                  x={point.x}
+                  y={point.y - 15}
+                  textAnchor="middle"
+                  className="text-xs font-bold"
+                  fill={point.color}
+                >
+                  {point.value}
+                </text>
+                <text
+                  x={point.x}
+                  y={lineChartHeight - 10}
+                  textAnchor="middle"
+                  className="text-xs"
+                  fill="#6b7280"
+                >
+                  {point.day}
+                </text>
+              </g>
+            ))}
+          </svg>
+        </div>
+      </div>
+
+      {/* Итоговая статистика */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8 pt-8 border-t-2 border-green-100">
+        <div className="bg-white rounded-xl p-4 shadow-md hover:shadow-lg transition-shadow text-center">
+          <div className="text-3xl mb-1">📊</div>
+          <div className="text-2xl font-bold text-green-600">{total}</div>
+          <div className="text-xs text-gray-500 mt-1">Всего приёмов</div>
+        </div>
+        <div className="bg-white rounded-xl p-4 shadow-md hover:shadow-lg transition-shadow text-center">
+          <div className="text-3xl mb-1">📈</div>
+          <div className="text-2xl font-bold text-blue-600">{avg.toFixed(1)}</div>
+          <div className="text-xs text-gray-500 mt-1">Среднее в день</div>
+        </div>
+        <div className="bg-white rounded-xl p-4 shadow-md hover:shadow-lg transition-shadow text-center">
+          <div className="text-3xl mb-1">⭐</div>
+          <div className="text-2xl font-bold text-red-600">{max}</div>
+          <div className="text-xs text-gray-500 mt-1">Максимум (Сб)</div>
+        </div>
+        <div className="bg-white rounded-xl p-4 shadow-md hover:shadow-lg transition-shadow text-center">
+          <div className="text-3xl mb-1">📉</div>
+          <div className="text-2xl font-bold text-amber-600">{min}</div>
+          <div className="text-xs text-gray-500 mt-1">Минимум (Ср)</div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const AdminPanel: React.FC = () => {
   const [machines, setMachines] = useState<MachineData[]>([
     { id: 1, location: 'Евроопт, пр-т Дзержинского 134, Минск', status: 'online', fillLevel: 23.5, transactionsToday: 12 },
@@ -211,30 +580,8 @@ const AdminPanel: React.FC = () => {
         </div>
       </div>
 
-      {/* График (имитация) */}
-      <div className="bg-white rounded-2xl shadow-md border p-6">
-        <h3 className="text-lg font-bold text-gray-800 mb-4">📈 Приёмы за неделю</h3>
-        <div className="flex items-end justify-between gap-2 h-40">
-          {[
-            { day: 'Пн', value: 45 },
-            { day: 'Вт', value: 62 },
-            { day: 'Ср', value: 38 },
-            { day: 'Чт', value: 71 },
-            { day: 'Пт', value: 57 },
-            { day: 'Сб', value: 89 },
-            { day: 'Вс', value: 57 },
-          ].map((item) => (
-            <div key={item.day} className="flex-1 flex flex-col items-center gap-1">
-              <span className="text-xs text-gray-500">{item.value}</span>
-              <div
-                className="w-full bg-gradient-to-t from-green-500 to-green-300 rounded-t-lg transition-all duration-500"
-                style={{ height: `${(item.value / 100) * 100}%` }}
-              ></div>
-              <span className="text-xs text-gray-600 font-medium">{item.day}</span>
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* Диаграмма приёмов за неделю */}
+      <WeeklyChart />
 
       {/* API Response пример */}
       <div className="bg-gray-900 rounded-2xl p-6 text-sm font-mono">

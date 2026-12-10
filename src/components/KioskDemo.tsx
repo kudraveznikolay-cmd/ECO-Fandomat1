@@ -35,7 +35,7 @@ const kioskHTML = `<!DOCTYPE html>
                     </button>
                 </div>
                 <div class="hint">
-                    💡 Тестовые коды: 4600001000001 (картон), 4600002000002 (пластик)
+                    💡 Тестовые коды: 4600001000001, 4600002000002, 4600003000003 (картон)
                 </div>
             </div>
 
@@ -257,11 +257,11 @@ const KioskDemo: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [progress, setProgress] = useState(0);
 
-  // Тестовые штрихкоды
+  // Тестовые штрихкоды — только картонные лотки
   const testProducts: Record<string, { name: string; weight: number }> = {
     '4600001000001': { name: 'Картон', weight: 82 },
-    '4600002000002': { name: 'Пластик', weight: 55 },
-    '4600003000003': { name: 'Полистирол', weight: 48 },
+    '4600002000002': { name: 'Картон', weight: 75 },
+    '4600003000003': { name: 'Картон', weight: 90 },
   };
 
   const generatePromoCode = () => {
@@ -274,7 +274,7 @@ const KioskDemo: React.FC = () => {
   };
 
   // Список материалов для случайного выбора при вводе 5-значного кода
-  const materials = ['Картон', 'Пластик', 'Полистирол'];
+  const materials = ['Картон'];
 
   const handleScan = useCallback(async () => {
     if (!barcode.trim()) return;
@@ -352,7 +352,7 @@ const KioskDemo: React.FC = () => {
           💻 Интерфейс киоска (Интерактивное демо)
         </h2>
         <p className="text-gray-600">
-          Попробуйте работу фандомата прямо сейчас! Введите тестовый штрихкод или используйте кнопки ниже.
+          Попробуйте работу фандомата прямо сейчас! Введите тестовый штрихкод картонного лотка или любое 5-значное число.
         </p>
       </div>
 

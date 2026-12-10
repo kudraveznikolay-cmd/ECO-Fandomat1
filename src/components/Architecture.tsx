@@ -8,7 +8,7 @@ const Architecture: React.FC = () => {
           🏗️ Архитектура системы «ЭкоЛоток»
         </h2>
         <p className="text-gray-700 leading-relaxed">
-          Система представляет собой распределённое IoT-решение для приёма использованной яичной упаковки.
+          Система представляет собой распределённое IoT-решение для приёма использованной картонной яичной упаковки.
           Фандомат (киоск) оснащён сканером штрихкодов, датчиком веса и механизмом прессования.
           Все компоненты взаимодействуют через REST API.
         </p>
@@ -44,38 +44,35 @@ const Architecture: React.FC = () => {
           </div>
         </div>
 
-        {/* Сравнение сроков разложения */}
+        {/* Срок разложения и переработка картона */}
         <div className="bg-white rounded-xl p-5 shadow-sm mb-6">
           <h4 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-            ⏳ Срок разложения упаковки в природе
+            ⏳ Картонный лоток: разложение vs переработка
           </h4>
-          <div className="space-y-3">
-            <div>
-              <div className="flex justify-between text-sm mb-1">
-                <span className="text-gray-700">📦 Картонный лоток</span>
-                <span className="font-semibold text-green-700">2–5 лет</span>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-2xl">🗑️</span>
+                <span className="font-bold text-red-800">На свалке</span>
               </div>
-              <div className="w-full bg-gray-200 rounded-full h-3">
-                <div className="bg-gradient-to-r from-green-400 to-green-600 h-3 rounded-full" style={{ width: '2%' }}></div>
-              </div>
+              <div className="text-2xl font-bold text-red-600">2–5 лет</div>
+              <div className="text-xs text-red-700 mt-1">до полного разложения</div>
+              <div className="text-xs text-gray-600 mt-2">+ выделение метана в анаэробных условиях</div>
             </div>
-            <div>
-              <div className="flex justify-between text-sm mb-1">
-                <span className="text-gray-700">🥤 Пластиковый лоток (PET)</span>
-                <span className="font-semibold text-orange-700">~450 лет</span>
+            <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-2xl">♻️</span>
+                <span className="font-bold text-green-800">Переработка</span>
               </div>
-              <div className="w-full bg-gray-200 rounded-full h-3">
-                <div className="bg-gradient-to-r from-orange-400 to-orange-600 h-3 rounded-full" style={{ width: '60%' }}></div>
-              </div>
+              <div className="text-2xl font-bold text-green-600">1 день</div>
+              <div className="text-xs text-green-700 mt-1">процесс рециклинга на заводе</div>
+              <div className="text-xs text-gray-600 mt-2">→ новый картон или упаковочный материал</div>
             </div>
-            <div>
-              <div className="flex justify-between text-sm mb-1">
-                <span className="text-gray-700">🫧 Лоток из вспененного полистирола</span>
-                <span className="font-semibold text-red-700">~500+ лет</span>
-              </div>
-              <div className="w-full bg-gray-200 rounded-full h-3">
-                <div className="bg-gradient-to-r from-red-400 to-red-600 h-3 rounded-full" style={{ width: '100%' }}></div>
-              </div>
+          </div>
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div className="text-sm text-blue-900">
+              <span className="font-semibold">💡 Почему именно картон?</span> Картонная упаковка для яиц — один из самых распространённых видов ТКО в продуктовом ритейле. 
+              При этом картон отлично поддаётся переработке: из 1 тонны макулатуры можно получить 800–900 кг нового картона.
             </div>
           </div>
         </div>
@@ -121,8 +118,8 @@ const Architecture: React.FC = () => {
               <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
                 <span className="text-3xl">🇪🇺</span>
                 <div>
-                  <div className="font-semibold text-gray-800">ЕС: директива SUP</div>
-                  <div className="text-xs text-gray-500">запрет одноразового пластика с 2021</div>
+                  <div className="font-semibold text-gray-800">ЕС: Circular Economy</div>
+                  <div className="text-xs text-gray-500">цель — переработка 85% упаковки к 2030</div>
                 </div>
               </div>
               <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
@@ -136,10 +133,10 @@ const Architecture: React.FC = () => {
             <div className="bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200 rounded-lg p-4">
               <div className="font-bold text-green-800 mb-2">💡 Что решает «ЭкоЛоток»</div>
               <ul className="text-sm text-green-900 space-y-1.5">
-                <li>✓ Стимулирует сдачу упаковки через промокоды</li>
-                <li>✓ Сортирует по материалу (картон / пластик / полистирол)</li>
+                <li>✓ Стимулирует сдачу картонных лотков через промокоды</li>
+                <li>✓ Проверяет вес и габариты упаковки</li>
                 <li>✓ Прессует → уменьшает объём в 5–7 раз</li>
-                <li>✓ Передаёт сырьё переработчикам</li>
+                <li>✓ Передаёт сырьё переработчикам макулатуры</li>
                 <li>✓ Снижает нагрузку на полигоны и свалки</li>
               </ul>
             </div>
@@ -159,7 +156,7 @@ const Architecture: React.FC = () => {
               </div>
               <div className="text-3xl font-bold text-red-600">~150 г CO₂</div>
               <div className="text-xs text-red-700 mt-1">на 1 картонный лоток (с учётом разложения)</div>
-              <div className="text-xs text-gray-600 mt-2">+ выделение метана от пластика</div>
+              <div className="text-xs text-gray-600 mt-2">+ выделение метана в анаэробных условиях</div>
             </div>
             <div className="bg-green-50 border border-green-200 rounded-lg p-4">
               <div className="flex items-center gap-2 mb-2">
