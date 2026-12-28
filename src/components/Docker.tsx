@@ -136,13 +136,13 @@ INSERT INTO machines (id, location, status, current_fill_level, serial_number) V
 (2, 'Супермаркет "Пятёрочка", ул. Ленина 42', 'online', 67.2, 'ECO-002-2024'),
 (3, 'ЖК "Зелёная роща", подъезд 1', 'maintenance', 95.0, 'ECO-003-2024');
 
--- Справочник продуктов (штрихкоды яичной упаковки)
+-- Справочник продуктов (штрихкоды картонной яичной упаковки)
 INSERT INTO products (id, barcode, brand, material_type, expected_weight_g, is_active) VALUES
 (1, '4600001000001', 'Свердловская птицефабрика', 'cardboard', 80.0, true),
-(2, '4600002000002', 'Окская птицефабрика', 'plastic', 55.0, true),
-(3, '4600003000003', 'Рузское яйцо', 'cardboard', 75.0, true),
+(2, '4600002000002', 'Минская птицефабрика', 'cardboard', 75.0, true),
+(3, '4600003000003', 'Рузское яйцо', 'cardboard', 85.0, true),
 (4, '4600004000004', 'Домик в деревне', 'cardboard', 82.0, true),
-(5, '4600005000005', 'Ясенево', 'plastic', 48.0, true);`;
+(5, '4600005000005', 'Беларусь鸡蛋', 'cardboard', 78.0, true);`;
 
 const Docker: React.FC = () => {
   return (

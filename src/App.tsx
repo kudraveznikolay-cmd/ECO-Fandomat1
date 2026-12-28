@@ -56,7 +56,7 @@ function App() {
               <span className="text-3xl">♻️</span>
               <div>
                 <h1 className="text-xl md:text-2xl font-bold">ЭкоЛоток</h1>
-                <p className="text-green-200 text-xs md:text-sm">MVP Фандомат для яичной упаковки</p>
+                <p className="text-green-200 text-xs md:text-sm">MVP Фандомат для картонной яичной упаковки</p>
               </div>
             </div>
             <div className="hidden md:flex items-center gap-4">
@@ -139,7 +139,7 @@ function App() {
       <footer className="bg-gray-800 text-gray-400 py-6 mt-12">
         <div className="max-w-7xl mx-auto px-4 text-center">
           <p className="text-sm">
-            🌱 <span className="text-green-400 font-semibold">ЭкоЛоток</span> — MVP фандомата для приёма яичной упаковки
+            🌱 <span className="text-green-400 font-semibold">ЭкоЛоток</span> — MVP фандомата для приёма картонной яичной упаковки
           </p>
           <p className="text-xs mt-2 text-gray-500">
             FastAPI • PostgreSQL • Docker • React | 2024
